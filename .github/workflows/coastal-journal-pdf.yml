@@ -1,0 +1,35 @@
+name: Coastal journal PDF build
+
+on:
+  push:
+    paths:
+      - "products/coastal-observation-journal/**"
+      - ".github/workflows/coastal-journal-pdf.yml"
+  pull_request:
+    paths:
+      - "products/coastal-observation-journal/**"
+      - ".github/workflows/coastal-journal-pdf.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: products/coastal-observation-journal/requirements-build.txt
+      - name: Install pinned build dependencies
+        run: python -m pip install -r products/coastal-observation-journal/requirements-build.txt
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Generate and validate the A4 PDF
+        run: python products/coastal-observation-journal/build_pdf.py
