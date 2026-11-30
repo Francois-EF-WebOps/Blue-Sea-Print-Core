@@ -24,10 +24,19 @@ See [Brand and Educational Positioning](../../../docs/BRAND_AND_EDUCATIONAL_POSI
 
 ## PDF production
 
-There are currently two distinct routes; do not treat them as interchangeable or claim that the repository has a reproducible PDF build yet.
+The HTML file is the retained source of truth. The repository now has a pinned, local build path using Playwright Chromium; the PDF is rendered from that HTML rather than maintained as a second hand-edited document.
 
-1. **HTML route:** open `coastal-observation-journal.html` in a browser; choose Print → Save as PDF; select A4 and 100% scale; inspect every page because browser print settings vary.
-2. **Review-draft route:** PDF v0.1 was generated separately using ReportLab. The exact generator source and build instructions still need to be added and tested before this can become the controlled production route.
+From the repository root:
+
+```bash
+python -m pip install -r products/coastal-observation-journal/requirements-build.txt
+python -m playwright install chromium
+python products/coastal-observation-journal/build_pdf.py
+```
+
+The command writes `products/coastal-observation-journal/build/coastal-observation-journal.pdf` and a sidecar `coastal-observation-journal.manifest.json`. The build checks that the source has exactly three page sections, contains no external linked resources, and renders to exactly three A4 PDF pages. The manifest records source and PDF SHA-256 checksums, file size, page dimensions and tool versions. Build output is ignored by Git and is not automatically published or uploaded. A GitHub Actions workflow runs the same build and validation on relevant changes.
+
+The earlier PDF v0.1 was generated separately using ReportLab. It remains a historical review artifact, not the controlled production output. Its layout is not assumed to match the current HTML.
 
 The earlier PDF review was reported as opening on an Oppo Android phone. This is historical user-reported device evidence, not a current independent test. Physical printer output has not been verified. Phone viewing alone does not pass print QA.
 
